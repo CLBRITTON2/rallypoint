@@ -14,7 +14,7 @@ use windows::Win32::System::Com::{
     IServiceProvider,
 };
 use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, IsWindowVisible};
-use windows::core::{BOOL, GUID, HRESULT, IUnknown, IUnknown_Vtbl, Interface, interface};
+use windows::core::{BOOL, GUID, HRESULT, IUnknown, Interface, interface};
 
 use crate::apps::{self, Kind};
 use crate::capture::Sources;
