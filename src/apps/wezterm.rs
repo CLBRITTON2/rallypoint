@@ -11,11 +11,11 @@ use percent_encoding::percent_decode_str;
 use serde::Deserialize;
 
 use crate::apps::{claude_code, herdr, quoted};
-use crate::cwd;
 use crate::error::Error;
 use crate::model::{ExePath, Owner, PaneArea, Resume, WeztermPane, WeztermTab};
 use crate::plan::{Key, Launch, SkipReason, Start};
 use crate::process::{Process, Processes};
+use crate::process_parameters;
 
 pub const PROCESS_NAME: &str = "wezterm-gui";
 
@@ -413,7 +413,9 @@ fn local_path(cwd: &str) -> Result<PathBuf, Error> {
             source,
         })?
         .replace('/', "\\");
-    Ok(cwd::folder(&path.encode_utf16().collect::<Vec<u16>>()))
+    Ok(process_parameters::folder(
+        &path.encode_utf16().collect::<Vec<u16>>(),
+    ))
 }
 
 #[cfg(test)]

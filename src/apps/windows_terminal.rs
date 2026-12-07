@@ -9,11 +9,11 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::BOOL;
 
 use crate::apps::{self, Kind, perusal, quoted};
-use crate::cwd;
 use crate::error::Error;
 use crate::model::{ExePath, Owner, Tab};
 use crate::plan::{Key, Launch, Start, TabKey};
 use crate::process::Processes;
+use crate::process_parameters;
 
 pub const PROCESS_NAME: &str = "WindowsTerminal";
 /// WindowsTerminal.exe is packaged and cannot be started, but its wt.exe alias on PATH can.
@@ -47,9 +47,10 @@ pub fn saved_tabs(
             });
             Ok(Tab {
                 cwd: match is_shell_tab {
-                    true => cwd::of_process(process.pid)?,
+                    true => process_parameters::cwd(process.pid)?,
                     false => None,
                 },
+                profile_id: process_parameters::variable(process.pid, "WT_PROFILE_ID")?,
                 perusal: match process
                     .executable_path
                     .as_ref()
@@ -91,7 +92,7 @@ pub fn launch(owner: &Owner, tabs: &[Tab]) -> Launch {
 
 /// wt.exe arguments opening one new window holding `tabs`. A shell tab runs its program alone, or with the perusal it
 /// ran, so a tab opened to run one command does not run it again. A tab with neither program nor command line is left
-/// out.
+/// out. A tab given a command line without `-p` gets no profile's colors or font, so each names the profile it had.
 fn launch_arguments(tabs: &[Tab]) -> String {
     let opened: Vec<String> = tabs
         .iter()
@@ -115,8 +116,13 @@ fn launch_arguments(tabs: &[Tab]) -> String {
                 .as_deref()
                 .map(|cwd| format!("-d {} ", quoted(cwd)))
                 .unwrap_or_default();
+            let profile = tab
+                .profile_id
+                .as_deref()
+                .map(|id| format!("-p \"{id}\" "))
+                .unwrap_or_default();
             // wt.exe splits its arguments into subcommands at every bare ;
-            Some(format!("new-tab {folder}{command}").replace(';', r"\;"))
+            Some(format!("new-tab {profile}{folder}{command}").replace(';', r"\;"))
         })
         .collect();
     match opened.is_empty() {

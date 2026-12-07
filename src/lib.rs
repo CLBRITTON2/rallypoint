@@ -3,7 +3,6 @@
 mod account;
 mod apps;
 pub mod capture;
-mod cwd;
 pub mod error;
 #[cfg(test)]
 mod fixtures;
@@ -14,6 +13,7 @@ mod lock;
 pub mod model;
 mod plan;
 mod process;
+mod process_parameters;
 pub mod restore;
 pub mod status;
 pub mod store;

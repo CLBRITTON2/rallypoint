@@ -195,6 +195,7 @@ mod tests {
                 executable_path: ExePath::new(r"C:\tools\perusal.exe".to_string()),
                 arguments: "follow agent".to_string(),
             }),
+            profile_id: Some("{00000000-0000-0000-0000-000000000001}".to_string()),
         };
         let windows = vec![
             fixtures::window("app", Some(r"C:\tools\app.exe")),

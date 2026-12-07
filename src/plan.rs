@@ -274,6 +274,7 @@ mod tests {
             command_line: Some(command_line.to_string()),
             cwd: cwd.map(PathBuf::from),
             perusal: None,
+            profile_id: None,
         }
     }
 
@@ -329,12 +330,13 @@ mod tests {
     }
 
     #[test]
-    fn launches_start_the_perusal_a_powershell_tab_ran() {
+    fn launches_start_the_perusal_a_powershell_tab_ran_in_its_profile() {
         let saved = vec![windows_terminal(vec![Tab {
             perusal: Some(Perusal {
                 executable_path: ExePath::new(r"C:\Users\O'Neil\go\bin\perusal.exe".to_string()),
                 arguments: "follow agent".to_string(),
             }),
+            profile_id: Some("{00000000-0000-0000-0000-000000000001}".to_string()),
             ..tab(PWSH, "pwsh", Some(r"C:\work"))
         }])];
         let planned: Vec<String> = launches(&saved, &[None])
@@ -344,7 +346,7 @@ mod tests {
         assert_eq!(
             planned,
             vec![
-                r#""wt.exe" -w new new-tab -d "C:\work" "C:\Program Files\PowerShell\7\pwsh.exe" -NoExit -Command "& 'C:\Users\O''Neil\go\bin\perusal.exe' follow agent""#
+                r#""wt.exe" -w new new-tab -p "{00000000-0000-0000-0000-000000000001}" -d "C:\work" "C:\Program Files\PowerShell\7\pwsh.exe" -NoExit -Command "& 'C:\Users\O''Neil\go\bin\perusal.exe' follow agent""#
                     .to_string()
             ]
         );

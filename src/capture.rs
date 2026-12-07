@@ -3,11 +3,11 @@
 
 use crate::account;
 use crate::apps::{self, Kind, packaged, wezterm, windows_terminal};
-use crate::cwd;
 use crate::error::Error;
 use crate::glazewm::{Client, Window, Workspace};
 use crate::model::{AppState, ExePath, Focus, SavedWindow, Session, VERSION};
 use crate::process::{Process, Processes};
+use crate::process_parameters;
 use crate::store;
 
 /// An open window: what a save records of it, the GlazeWM container ID that commands it, and its process.
@@ -61,7 +61,7 @@ impl Sources {
                         )?,
                     },
                     Kind::Shell => AppState::Shell {
-                        cwd: cwd::of_process(process.pid)?,
+                        cwd: process_parameters::cwd(process.pid)?,
                     },
                     Kind::FrameHost => AppState::Packaged {
                         aumid: packaged::aumid_of_window(window.handle)?,

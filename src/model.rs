@@ -10,7 +10,7 @@ use crate::glazewm::State;
 
 /// The session format `capture` writes and `store::read` accepts. Bump it on any change an older rallypoint could
 /// misread, since a session of another version is refused rather than migrated.
-pub const VERSION: u32 = 7;
+pub const VERSION: u32 = 8;
 
 #[derive(Serialize, Deserialize)]
 pub struct Session {
@@ -222,6 +222,9 @@ pub struct Tab {
     pub cwd: Option<PathBuf>,
     /// None for a tab that is not a PowerShell running perusal.
     pub perusal: Option<Perusal>,
+    /// The guid of the Windows Terminal profile the tab opened with, which sets its colors and font. None when its
+    /// shell's `WT_PROFILE_ID` could not be read.
+    pub profile_id: Option<String>,
 }
 
 /// A perusal a PowerShell tab was running, which restore starts again in the reopened tab.
