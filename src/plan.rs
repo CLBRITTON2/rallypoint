@@ -353,6 +353,23 @@ mod tests {
     }
 
     #[test]
+    fn launches_start_a_store_shell_by_its_alias() {
+        let saved = vec![windows_terminal(vec![tab(
+            r"C:\Program Files\WindowsApps\Example_1\pwsh.exe",
+            "pwsh",
+            None,
+        )])];
+        let planned: Vec<String> = launches(&saved, &[None])
+            .into_iter()
+            .map(|(launch, _)| launch.command_line())
+            .collect();
+        assert_eq!(
+            planned,
+            vec![r#""wt.exe" -w new new-tab "pwsh""#.to_string()]
+        );
+    }
+
+    #[test]
     fn assign_matches_windows_terminal_by_tabs_and_a_tabless_window_by_owner() {
         let at = |cwd: &str| windows_terminal(vec![tab(PWSH, "pwsh", Some(cwd))]);
         let saved = vec![at(r"C:\a"), windows_terminal(Vec::new()), at(r"C:\c")];

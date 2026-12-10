@@ -97,14 +97,21 @@ fn launch_arguments(tabs: &[Tab]) -> String {
     let opened: Vec<String> = tabs
         .iter()
         .filter_map(|tab| {
-            let path = tab.program.as_ref().map(ExePath::as_str);
-            let command = match (path, tab.command_line.as_deref()) {
-                (Some(path), _) if apps::kind_of(&apps::program_name(path)) == Kind::Shell => {
+            let command = match (tab.program.as_ref(), tab.command_line.as_deref()) {
+                (Some(path), _)
+                    if apps::kind_of(&apps::program_name(path.as_str())) == Kind::Shell =>
+                {
+                    // A Store shell's path names one package version, which the next update removes, so it
+                    // starts by its program name through the app execution alias on PATH.
+                    let shell = match path.is_packaged() {
+                        true => apps::program_name(path.as_str()),
+                        false => path.to_string(),
+                    };
                     match &tab.perusal {
                         Some(perusal) => {
-                            format!("\"{path}\" {}", perusal::shell_arguments(perusal))
+                            format!("\"{shell}\" {}", perusal::shell_arguments(perusal))
                         }
-                        None => format!("\"{path}\""),
+                        None => format!("\"{shell}\""),
                     }
                 }
                 (_, Some(command_line)) => command_line.to_string(),
